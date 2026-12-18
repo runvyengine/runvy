@@ -8,10 +8,11 @@ members = [
 	"crates/runvy_ecs",
 	"crates/runvy_render",
 	"crates/runvy_asset",
-	# "crates/runvy_project",
-	# "crates/runvy_editor",
 	"crates/runvy_render_api",
 	"crates/runvy_script_api",
+	# Frozen:
+	# "crates/runvy_project",
+	# "crates/runvy_editor",
 	# Examples:
 	"examples/audio_test",
 	"examples/command_queue_test",
@@ -23,6 +24,7 @@ members = [
 	"examples/ui_test",
 	"examples/tilemap_test",
 	"examples/timer_test",
+	"examples/hierarchy_test",
 ]
 exclude = ["templates"]
 resolver = "2"
