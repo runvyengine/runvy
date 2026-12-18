@@ -4,15 +4,17 @@ use std::time::{Duration, Instant};
 
 use runvy_core::components::EMPTY_TILE;
 use runvy_core::components::{
-    BackgroundMode, Camera, GlobalTransform, MeshRenderer, Sorting, SpriteRenderer, Tilemap,
-    UiRenderer, WorldAtmosphere,
+    BackgroundMode, Camera, DirectionalLight, GlobalTransform, MeshRenderer, PointLight, Sorting,
+    SpriteRenderer, Tilemap, UiRenderer, WorldAtmosphere,
 };
 use runvy_core::resources::input::{self, InputState};
 use runvy_core::resources::Time;
 use runvy_core::{glam, Console, Vec2};
 use runvy_ecs::{R, W};
 use runvy_render::Renderer;
-use runvy_render_api::{InstanceData, Mesh3dParams, RenderQueue};
+use runvy_render_api::{
+    DirectionalLightData, InstanceData, Mesh3dParams, PointLightData, RenderQueue,
+};
 
 use winit::application::ApplicationHandler;
 use winit::event::{DeviceEvent, DeviceId, ElementState, KeyEvent, MouseScrollDelta, WindowEvent};
@@ -256,6 +258,30 @@ impl<'window> App<'window> {
         }
     }
 
+    fn render_ecs_lights(&mut self, alpha: f32) {
+        let Self {
+            ref world,
+            ref mut queue,
+            ..
+        } = self;
+        for (_, light) in world.query::<R<DirectionalLight>>() {
+            queue.add_directional_light(DirectionalLightData {
+                direction: light.direction,
+                color: light.color.to_vec3(),
+                intensity: light.intensity,
+            });
+        }
+        for (_, (transform, light)) in world.query::<(R<GlobalTransform>, R<PointLight>)>() {
+            queue.add_point_light(PointLightData {
+                position: transform.interpolated_position(alpha),
+                color: light.color.to_vec3(),
+                intensity: light.intensity,
+                radius: light.radius,
+                falloff: light.falloff,
+            });
+        }
+    }
+
     fn render_ecs_meshes(&mut self, alpha: f32) {
         let Self {
             ref world,
@@ -352,6 +378,7 @@ impl<'window> App<'window> {
                 background: bg,
             });
         }
+        self.render_ecs_lights(self.interpolation_alpha);
         self.render_ecs_sprites(self.interpolation_alpha);
         self.render_ecs_meshes(self.interpolation_alpha);
         self.render_ecs_tilemap(&camera);
