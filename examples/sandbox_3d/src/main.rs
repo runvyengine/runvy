@@ -1,5 +1,5 @@
 use runvy_engine::app::{RunvyApp, RunvyWindowConfig};
-use runvy_engine::core::components::{Mesh, MeshRenderer, Transform};
+use runvy_engine::core::components::{DirectionalLight, Mesh, MeshRenderer, PointLight, Transform};
 use runvy_engine::core::glam::{Quat, Vec3};
 use runvy_engine::core::resources::Time;
 use runvy_engine::ecs::{QueryMut, Res, World, R, W};
@@ -20,6 +20,9 @@ fn rotate_cubes(time: Res<Time>, q: QueryMut<(W<Transform>, R<MeshRenderer>)>) {
 fn main() {
     let mut world = World::new();
 
+    world.spawn((Transform::default(), DirectionalLight::default()));
+    world.spawn((Transform::default(), PointLight::default()));
+
     world.spawn((
         Transform {
             position: Vec3::new(-1.5, 0.0, 0.0),
@@ -33,7 +36,7 @@ fn main() {
         Transform {
             position: Vec3::new(1.5, 0.0, 0.0),
             rotation: Quat::IDENTITY,
-            scale: Vec3::new(-2.0, 2.0, 2.0),
+            scale: Vec3::new(2.0, 2.0, 2.0),
         },
         MeshRenderer::new(Mesh::cube(1.0)),
     ));
